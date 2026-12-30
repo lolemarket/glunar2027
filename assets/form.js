@@ -252,7 +252,7 @@
     if (data.chairMax) addLine(list, '＋租借椅子', money(a.chairFee), '', '（共 ' + a.count + ' 張 × ' + data.chairFee + ' 元）');
     addLine(list, '－延期折抵', a.credit === null ? '還沒填好' : money(a.credit));
     byId('sum-due').textContent = a.credit === null ? '請先填好折抵金額' : money(a.due);
-    byId('sum-note').textContent = a.hasCredit ? '折抵金額會由主辦核對。' : '';
+    byId('sum-note').textContent = a.hasCredit ? '折抵金額會由阿蝸核對。' : '';
 
     var free = a.credit !== null && a.due === 0;
     show(byId('pay-box'), !free);
@@ -290,7 +290,7 @@
       if (!value('credit')) fail('credit', '請填折抵金額。沒有要折抵的話，上面請改選「沒有」。');
       else if (a.credit === null) fail('credit', '只能填數字，例如 1500。');
       else if (a.credit === 0) fail('credit', '折抵金額要大於 0。沒有要折抵的話，上面請改選「沒有」。');
-      if (!out.creditNote) fail('creditNote', '請寫是哪一場延期的，主辦才查得到。');
+      if (!out.creditNote) fail('creditNote', '請寫延期的場次，阿蝸才能核對。');
     }
 
     if (a.credit === null || a.due > 0) {
@@ -304,13 +304,13 @@
       else if (!/^\d{5}$/.test(out.last5)) fail('last5', '要剛好五個數字，開頭是 0 也要填。');
 
       out.payer = value('payer');
-      if (!out.payer) fail('payer', '請填匯款帳戶的戶名。');
+      if (!out.payer) fail('payer', '請填匯款人名稱。');
 
       out.paidDate = value('paid-date');
       if (!out.paidDate) fail('paidDate', '請選匯款日期。');
       else if (!/^\d{4}-\d{2}-\d{2}$/.test(out.paidDate)) fail('paidDate', '日期請寫成 2027-01-05 這種格式。');
       else if (out.paidDate > today()) fail('paidDate', '匯款日期不能是未來。請在匯款之後再送出回報。');
-      else if (out.paidDate < data.earliest) fail('paidDate', '這個日期太早了，請確認年份有沒有選對。');
+      else if (out.paidDate < data.earliest) fail('paidDate', '這個日期太早了，請確認有沒有選錯年。');
     }
 
     data.questions.forEach(function (q, number) {
@@ -439,7 +439,7 @@
     if (r.due > 0) {
       addLine(list, '實際匯款', money(r.paid));
       addLine(list, '後五碼', r.last5);
-      addLine(list, '匯款戶名', r.payer, 'typed');
+      addLine(list, '匯款人名稱', r.payer, 'typed');
       addLine(list, '匯款日期', r.paidDate);
     }
     data.questions.forEach(function (q) {

@@ -27,17 +27,17 @@
 <div><dt>回報截止</dt><dd><strong><span class="whole">2027／1／8（五）</span> <span class="whole">8 pm</span> </strong></dd></div>
 </dl>
 <ul class="jump">
-<li><a href="#pay">繳費資訊</a></li>
+<li><a href="#pay">匯款資訊</a></li>
 <li><a href="#report">回報表單</a></li>
 </ul>
 </section>
 <section class="pay" id="pay">
-<h2>繳費資訊</h2>
+<h2>匯款資訊</h2>
 <dl class="key">
-<div><dt>繳費與回報期限</dt><dd class="big"><span class="whole">2027／1／8（五）</span> <span class="whole">8 pm</span> </dd></div>
+<div><dt>匯款與回報期限</dt><dd class="big"><span class="whole">2027／1／8（五）</span> <span class="whole">8 pm</span> </dd></div>
 <div><dt>匯款金額</dt>
 <dd><span class="whole">市集費用</span><span class="whole">＋租借椅子</span><span class="whole">－延期折抵金額</span></dd>
-<dd class="hint">匯款前，請先到下面的回報表單選品牌，算出你的應匯金額。</dd>
+<dd class="hint">匯款前，請先到下面的回報表單選品牌，算出應匯金額。</dd>
 </div>
 <div><dt>匯款帳號</dt><dd><span class="big account" id="account" data-copy="04401800058651">04401800058651</span>
 <button type="button" id="copy" hidden>複製帳號</button>
@@ -54,10 +54,10 @@
 </section>
 <section id="report">
 <h2>回報表單</h2>
-<p id="form-loading">表單載入中。如果一直沒有出現，請重新整理，或改用手機的 Safari、Chrome 開啟這個網址。</p>
+<p id="form-loading">表單載入中。如果一直沒有出現，請重新整理，或改用手機的 Safari、Chrome 打開這個網址。</p>
 <div id="form-done" tabindex="-1" hidden>
-<p class="now">已收到你的回報</p>
-<p>請截圖留存。主辦對帳後會再與你確認。</p>
+<p class="now">已收到回報</p>
+<p>請截圖留存。阿蝸對帳後會再回信確認。</p>
 <dl class="facts" id="done-list"></dl>
 <p>要修改請再填一次，我們會以最後一次送出的為準。</p>
 <button type="button" id="again">再填一次</button>
@@ -65,7 +65,7 @@
 <form id="report-form" novalidate hidden>
 <h3>一、選品牌，算金額</h3>
 <div class="field" data-field="brand">
-<label for="brand-search" id="brand-label">你的品牌</label>
+<label for="brand-search" id="brand-label">品牌名稱</label>
 <div id="brand-picker">
 <input type="text" id="brand-search" placeholder="輸入品牌名稱搜尋" aria-describedby="brand-hint" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
 <p class="small" id="brand-hint">輸入品牌名稱，找到會直接帶出。有好幾家符合時，再從下面點選。</p>
@@ -97,7 +97,7 @@
 <input type="text" id="credit" inputmode="numeric" autocomplete="off">
 </div>
 <div class="field" data-field="creditNote">
-<label for="credit-note">是哪一場延期的？</label>
+<label for="credit-note">延期的場次？</label>
 <input type="text" id="credit-note" maxlength="100" autocomplete="off" placeholder="例：11 月的某某市集">
 </div>
 </div>
@@ -109,7 +109,7 @@
 </div>
 <h3>二、匯款後填寫</h3>
 <div id="pay-box">
-<p>匯款帳戶請見「<a href="#pay">繳費資訊</a>」，匯款後再回來填寫。</p>
+<p>匯款帳號請見「<a href="#pay">匯款資訊</a>」，匯款後再回來填寫。</p>
 <div class="field" data-field="paid">
 <label for="paid">實際匯款金額（元）</label>
 <input type="text" id="paid" inputmode="numeric" autocomplete="off">
@@ -120,7 +120,7 @@
 <input type="text" id="last5" inputmode="numeric" autocomplete="off" placeholder="五位數字">
 </div>
 <div class="field" data-field="payer">
-<label for="payer">匯款戶名</label>
+<label for="payer">匯款人名稱</label>
 <input type="text" id="payer" maxlength="50" autocomplete="off" placeholder="匯款帳戶的戶名">
 </div>
 <div class="field" data-field="paidDate">
@@ -152,7 +152,7 @@
 <section>
 <h2>注意事項</h2>
 <ul>
-<li>若無法參加，請提早告知主辦單位。</li>
+<li>若無法參加，請提早告知阿蝸。</li>
 <li>品牌位置嚴禁私下轉讓或合攤。</li>
 <li>請在品牌專頁分享本場次的活動訊息。</li>
 <li>當日販售的商品必須與報名表填寫的項目相符。</li>
