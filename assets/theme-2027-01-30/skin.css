@@ -98,12 +98,16 @@ button.button { width: calc(100% - 2 * var(--px)); margin: 1.5rem var(--px) var(
 #done-list { font-size: clamp(.75rem, calc((100vw - 4.5rem) / 19.25), 1rem); }
 #done-list > div { gap: .5em; }
 #done-list .long { font-size: 1rem; }
-.key .big:not(.account) { font-size: clamp(1.25rem, calc((100vw - 4.5rem) / 12.4), 1.5rem); }
+/* 「2027／1／8（五） 8 pm 前」是 13.63 個字寬，除以 13.9 留一點餘裕，320 寬時大約 17.8px */
+.key .big:not(.account) { font-size: clamp(1.0625rem, calc((100vw - 4.5rem) / 13.9), 1.5rem); }
+/* 上方的「回報截止」：標籤 4.52 個字寬、間隔 .75rem、內容 13.63 個字寬，合計 18.15 個字加間隔，除以 18.4 留餘裕 */
+.result .facts { font-size: clamp(.875rem, calc((100vw - 5.25rem) / 18.4), 1rem); }
 #sum-due { font-size: clamp(1.25rem, 7vw, 1.625rem); }
 #pay .facts dd { word-break: keep-all; }  /* 銀行和分行從空格的地方換行 */
 #sum-lines > div { gap: .5rem; }
 @media (max-width: 22rem) {
   .result .facts > div, #pay .facts > div { display: block; }  /* 很窄的手機，標籤排在內容上面，日期和銀行才放得進一行 */
+  .result .facts { font-size: 1rem; }  /* 上下排就放得下，不用縮字 */
   .result .facts > div + div, #pay .facts > div + div { margin-top: .375rem; }
   #sum-lines { font-size: .9375rem; }
 }

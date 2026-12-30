@@ -94,6 +94,7 @@ button[hidden] { display: none; }
 
 ul { padding-left: 1.25rem; }
 li + li { margin-top: .25rem; }
+.notes li { text-wrap: balance; }  /* 折行時兩行長度接近，不會只剩一兩個字獨占一行 */
 .brands { padding: 0; list-style: none; }
 .brands li { margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--border); }
 p + h2, .brands + h2 { margin-top: 2rem; }
