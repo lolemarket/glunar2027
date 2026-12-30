@@ -21,7 +21,12 @@
   // 畫面上的斜線用全形。只用在顯示，送出的內容不能換
   function wide(text) { return text.replace(/\//g, '／'); }
   function half(text) { return text.normalize ? text.normalize('NFKC') : text; }
-  function squash(text) { return half(text).toLowerCase().replace(/\s+/g, ''); }
+  // 搜尋用：全形半形、大小寫、重音（é 和 e）、空白、標點符號、臺和台都當成一樣
+  function fold(text) {
+    var t = text.normalize ? text.normalize('NFKD') : text;
+    return t.toLowerCase().replace(/臺/g, '台')
+      .replace(/[\s!-\/:-@\[-`{-~\u00a0-\u00bf\u00d7\u0300-\u036f\u2000-\u206f\u2190-\u2bff\u3001-\u3004\u3008-\u3020\u30fb\ufe0f]/g, '');
+  }
   function value(id) { return byId(id).value.replace(/^\s+|\s+$/g, ''); }
   function all(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
 
@@ -101,21 +106,24 @@
     button.appendChild(make('span', 'option-days', b.days.map(dayText).join('、')));
     button.addEventListener('click', function () { choose(b); });
     item.appendChild(button);
-    byId('brand-options').appendChild(item);
-    return { item: item, words: squash(b.name + b.code) };
+    return { item: item, words: fold(b.name) + ' ' + fold(b.code) };
   });
 
   function filter() {
-    var query = squash(value('brand-search'));
-    var count = 0;
-    options.forEach(function (o) {
-      var hit = o.words.indexOf(query) >= 0;
-      show(o.item, hit);
-      if (hit) count += 1;
+    var typed = value('brand-search');
+    var query = fold(typed);
+    var words = typed.split(/\s+/).map(fold);
+    var list = byId('brand-options');
+    // 還沒輸入就不列出品牌。整串找不到時，分開的每個詞都有出現也算符合
+    var hits = !query ? [] : options.filter(function (o) {
+      return o.words.indexOf(query) >= 0 || words.every(function (w) { return o.words.indexOf(w) >= 0; });
     });
-    show(byId('brand-options'), count > 0);
-    show(byId('brand-none'), count === 0);
-    byId('brand-options').scrollTop = 0;
+    list.textContent = '';
+    hits.forEach(function (o) { list.appendChild(o.item); });
+    show(list, hits.length > 0);
+    // 注音還沒選字的時候，先不要說找不到
+    show(byId('brand-none'), !!query && !hits.length && !/[\u3105-\u312f]/.test(typed));
+    list.scrollTop = 0;
   }
 
   function choose(b) {
@@ -393,19 +401,20 @@
     if (data.chairMax) {
       addLine(list, '租借椅子', r.days.map(function (d) { return dayText(d) + '\u2060' + r.chairs[d] + '\u00a0張'; }).join('、'));
     }
-    if (r.credit) addLine(list, '延期折抵', money(r.credit) + '（' + r.creditNote + '）');
+    if (r.credit) addLine(list, '延期折抵', money(r.credit) + '（' + r.creditNote + '）', 'typed');
     addLine(list, '應匯金額', money(r.due));
     if (r.due > 0) {
       addLine(list, '實際匯款', money(r.paid));
       addLine(list, '後五碼', r.last5);
-      addLine(list, '匯款戶名', r.payer);
+      addLine(list, '匯款戶名', r.payer, 'typed');
       addLine(list, '匯款日期', r.paidDate);
     }
     data.questions.forEach(function (q) {
       var answer = r.answers[q.title];
-      addLine(list, wide(q.title), typeof answer === 'string' ? answer || '沒有填' : wide(answer.join('、')) || '沒有填', 'long');
+      addLine(list, wide(q.title), typeof answer === 'string' ? answer || '沒有填' : wide(answer.join('、')) || '沒有填',
+        q.kind === '文字' || q.options.indexOf(OTHER) >= 0 ? 'long typed' : 'long');
     });
-    if (r.message) addLine(list, '留言', r.message, 'long');
+    if (r.message) addLine(list, '留言', r.message, 'long typed');
     show(form, false);
     show(byId('form-done'), true);
     byId('report').scrollIntoView();

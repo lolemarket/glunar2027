@@ -101,20 +101,34 @@ p + h2, .brands + h2 { margin-top: 2rem; }
 /* 品牌專區：整場共用的頁面 */
 [hidden] { display: none !important; }
 h3 { margin: 0 0 .5rem; scroll-margin-top: .75rem; font-size: 1.0625rem; line-height: 1.5; }
-.jump { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: .5rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+/* 主要的導覽按鈕：整排寬、實心強調色，右邊有向下的箭頭 */
+.jump { display: grid; gap: 1rem; margin-top: 1.5rem; padding: 0; list-style: none; }
 .jump li { margin: 0; }
 .jump a {
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 3.25rem;
-  padding: .5rem 0;
-  background: var(--text);
-  color: var(--background);
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 4.5rem;
+  padding: .75rem 1.25rem;
+  border: 3px solid var(--text);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.625rem;
   font-weight: 700;
+  line-height: 1.25;
   text-decoration: none;
 }
-.jump a:active { background: var(--accent); color: var(--on-accent); }
+.jump a::after {  /* 階梯狀的向下箭頭 */
+  content: "";
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: currentColor;
+  clip-path: polygon(36% 0, 64% 0, 64% 43%, 100% 43%, 100% 57%, 86% 57%, 86% 71%, 71% 71%, 71% 86%, 57% 86%, 57% 100%,
+    43% 100%, 43% 86%, 29% 86%, 29% 71%, 14% 71%, 14% 57%, 0 57%, 0 43%, 36% 43%);
+}
+.jump a:active { background: var(--text); color: var(--background); }
 .rates { margin-top: 1rem; font-weight: 700; }
 .rates p + p { margin-top: 0; }
 .links li { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .25rem 0; line-height: 1.5; }
@@ -150,6 +164,7 @@ input[type="text"], input[type="date"], textarea {
   background: var(--background);
   color: var(--text);
   font: inherit;            /* 字小於 16px 時 iPhone 會自動放大畫面 */
+  font-family: var(--system-font, var(--font));  /* 打字的欄位用系統字體，什麼字都有 */
   -webkit-appearance: none;
   appearance: none;
 }
@@ -200,6 +215,8 @@ input.other { margin-bottom: .5rem; }
 .option-name { font-weight: 700; }
 .option-days { font-size: .875rem; }
 .option:focus-visible { outline-offset: -3px; }
+#brand-hint { margin-top: .5rem; }
+.none { margin-top: .75rem; padding: .75rem 1rem; border: 2px solid var(--text); font-weight: 700; }
 .chosen { padding: 1rem; border: 2px solid var(--text); }
 .chosen .facts { margin-top: .5rem; }
 .chosen-name { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
@@ -212,11 +229,13 @@ input.other { margin-bottom: .5rem; }
 .sum .big { margin-top: 0; }
 .error { margin-top: .375rem; color: #b00020; font-weight: 700; }
 .has-error > input, .has-error > textarea, .has-error .picker { border-color: #b00020; }
-.alert { margin-top: 1.5rem; padding: .75rem 1rem; border: 3px solid #b00020; font-weight: 700; }
+/* 接收端傳回來的訊息事先不知道有哪些字，用系統字體 */
+.alert { font-family: var(--system-font, var(--font)); margin-top: 1.5rem; padding: .75rem 1rem; border: 3px solid #b00020; font-weight: 700; }
 button.button { display: block; width: 100%; margin-top: 1.5rem; }
 button:disabled { opacity: .65; cursor: default; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 #done-list .long { display: block; }
 #done-list { margin: 1rem 0; }
 #done-list dd { white-space: pre-wrap; }
+#done-list .typed dd { font-family: var(--system-font, var(--font)); }  /* 對方自己填的內容 */
 #pay-box a { color: inherit; font-weight: 700; }

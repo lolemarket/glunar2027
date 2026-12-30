@@ -1,0 +1,18 @@
+@font-face {
+  font-family: "Momochidori Wide";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("w400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Momochidori Wide";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("w700.woff2") format("woff2");
+}
+:root {
+  --system-font: -apple-system, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+  --font: "Momochidori Wide", -apple-system, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+}
