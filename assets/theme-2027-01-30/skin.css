@@ -92,11 +92,18 @@ button.button { width: calc(100% - 2 * var(--px)); margin: 1.5rem var(--px) var(
 .picker li + li { border-top: 2px dotted var(--ink); }
 
 /* 百千鳥的字比較寬，下面幾條是為了不要擠出落單的字 */
-.facts dt { flex-basis: 4.75rem; }
-.key .big:not(.account) { font-size: 1.5rem; }
+/* 標籤加上兩天的日期大約是 18.8 個字寬。字級照「螢幕寬減掉框和留白，再除以 19 多一點」算，320 寬時是 12px */
+.chosen { padding: 1rem .5rem; }
+.chosen .facts { font-size: clamp(.75rem, calc((100vw - 5.75rem) / 19.25), 1rem); }
+#done-list { font-size: clamp(.75rem, calc((100vw - 4.5rem) / 19.25), 1rem); }
+#done-list > div { gap: .5em; }
+#done-list .long { font-size: 1rem; }
+.key .big:not(.account) { font-size: clamp(1.25rem, calc((100vw - 4.5rem) / 12.4), 1.5rem); }
+#sum-due { font-size: clamp(1.25rem, 7vw, 1.625rem); }
 #pay .facts dd { word-break: keep-all; }  /* 銀行和分行從空格的地方換行 */
-#sum-lines dt { text-wrap: balance; }
+#sum-lines > div { gap: .5rem; }
 @media (max-width: 22rem) {
-  .result .facts > div { display: block; }  /* 很窄的手機，標籤排在內容上面，日期才放得進一行 */
-  .result .facts > div + div { margin-top: .375rem; }
+  .result .facts > div, #pay .facts > div { display: block; }  /* 很窄的手機，標籤排在內容上面，日期和銀行才放得進一行 */
+  .result .facts > div + div, #pay .facts > div + div { margin-top: .375rem; }
+  #sum-lines { font-size: .9375rem; }
 }

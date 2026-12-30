@@ -41,7 +41,7 @@ section + section { border-top: 1px solid var(--border); }
 
 .facts { margin-top: 1rem; }
 .facts > div { display: flex; gap: .75rem; padding: .125rem 0; }
-.facts dt { flex: 0 0 4.5rem; color: var(--muted); }
+.facts dt { flex: none; min-width: 4.5em; color: var(--muted); white-space: nowrap; }  /* 標籤不折行，手機把字放大也一樣 */
 .facts dd { flex: 1; min-width: 0; }
 .days { font-weight: 700; }
 .days span { display: inline-block; }  /* 日期和星期不拆成兩行 */
@@ -218,7 +218,8 @@ input.other { margin-bottom: .5rem; }
 #brand-hint { margin-top: .5rem; }
 .none { margin-top: .75rem; padding: .75rem 1rem; border: 2px solid var(--text); font-weight: 700; }
 .chosen { padding: 1rem; border: 2px solid var(--text); }
-.chosen .facts { margin-top: .5rem; }
+.chosen .facts { margin-top: .5rem; font-size: clamp(.75rem, 4.5vw, 1rem); }  /* 錄取兩天的日期要排得進一行 */
+.chosen .facts > div { gap: .5em; }
 .chosen-name { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
 .chosen-name:focus, #form-done:focus, .alert:focus { outline: none; }
 
@@ -235,6 +236,7 @@ button.button { display: block; width: 100%; margin-top: 1.5rem; }
 button:disabled { opacity: .65; cursor: default; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 #done-list .long { display: block; }
+#done-list .long dt { white-space: normal; }  /* 題目可能很長 */
 #done-list { margin: 1rem 0; }
 #done-list dd { white-space: pre-wrap; }
 #done-list .typed dd { font-family: var(--system-font, var(--font)); }  /* 對方自己填的內容 */

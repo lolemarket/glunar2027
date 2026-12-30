@@ -8,11 +8,15 @@
   var OTHER = '其他';
   var MAX_MONEY = 999999;
   var TIMEOUT = 60000;
+  var PICK_WAIT = 700;      // 停止輸入多久之後，才把唯一符合的品牌直接帶出來
 
   var form = byId('report-form');
   var brand = null;         // 選好的品牌
   var paidEdited = false;   // 實際匯款金額自己改過，就不再跟著應匯金額變
   var sending = false;
+  var only = null;          // 可以直接帶出的品牌：剛好一家符合才有
+  var pickTimer = 0;
+  var composing = false;    // 輸入法正在組字
   var last = { body: '', key: '' };
 
   function byId(id) { return document.getElementById(id); }
@@ -106,7 +110,7 @@
     button.appendChild(make('span', 'option-days', b.days.map(dayText).join('、')));
     button.addEventListener('click', function () { choose(b); });
     item.appendChild(button);
-    return { item: item, words: fold(b.name) + ' ' + fold(b.code) };
+    return { brand: b, item: item, words: fold(b.name) + ' ' + fold(b.code) };
   });
 
   function filter() {
@@ -124,13 +128,38 @@
     // 注音還沒選字的時候，先不要說找不到
     show(byId('brand-none'), !!query && !hits.length && !/[\u3105-\u312f]/.test(typed));
     list.scrollTop = 0;
+
+    // 一個字太短，不直接帶出。名稱沒有符合、只碰巧和編號的一部分相同時也不帶，免得帶到不相干的品牌
+    var enough = typed.replace(/\s/g, '').length >= 2 && query.length >= 2;
+    only = enough && hits.length === 1 ? hits[0].brand : null;
+    if (only) {
+      var name = fold(only.name);
+      var named = name.indexOf(query) >= 0 || words.every(function (w) { return name.indexOf(w) >= 0; });
+      if (!named && fold(only.code) !== query) only = null;
+    }
+  }
+
+  // 直接帶出唯一符合的品牌。打到一半不能跳走，所以每次輸入都重新計時
+  function pickLater() {
+    clearTimeout(pickTimer);
+    if (only && !composing) pickTimer = setTimeout(pickOnly, PICK_WAIT);
+  }
+
+  function pickOnly() {
+    clearTimeout(pickTimer);
+    if (only && !composing && !brand) choose(only);
   }
 
   function choose(b) {
+    clearTimeout(pickTimer);
     brand = b;
     byId('chosen-name').textContent = b.name;
     byId('chosen-code').textContent = b.code;
-    byId('chosen-days').textContent = b.days.map(dayText).join('、');
+    var days = byId('chosen-days');
+    days.textContent = '';
+    b.days.forEach(function (day, i) {  // 一天一段，真的放不下時只會從兩天之間換行
+      days.appendChild(make('span', 'whole', dayText(day) + (i < b.days.length - 1 ? '、' : '')));
+    });
     byId('chosen-fee').textContent = money(b.fee);
     show(byId('brand-picker'), false);
     show(byId('brand-chosen'), true);
@@ -142,6 +171,7 @@
   }
 
   function unchoose() {
+    clearTimeout(pickTimer);
     brand = null;
     byId('brand-search').value = '';
     show(byId('brand-picker'), true);
@@ -201,9 +231,12 @@
     };
   }
 
-  function addLine(list, label, text, className) {
+  // note 是標籤後面的括號，放不下時整段換到下一行
+  function addLine(list, label, text, className, note) {
     var row = make('div', className);
-    row.appendChild(make('dt', '', label));
+    var term = make('dt', '', label);
+    if (note) term.appendChild(make('span', 'whole', note));
+    row.appendChild(term);
     row.appendChild(make('dd', '', text));
     list.appendChild(row);
   }
@@ -215,8 +248,8 @@
 
     var list = byId('sum-lines');
     list.textContent = '';
-    addLine(list, '市集費用（' + brand.days.length + ' 天）', money(brand.fee));
-    if (data.chairMax) addLine(list, '＋租借椅子（共 ' + a.count + ' 張 × ' + data.chairFee + ' 元）', money(a.chairFee));
+    addLine(list, '市集費用', money(brand.fee), '', '（' + brand.days.length + ' 天）');
+    if (data.chairMax) addLine(list, '＋租借椅子', money(a.chairFee), '', '（共 ' + a.count + ' 張 × ' + data.chairFee + ' 元）');
     addLine(list, '－延期折抵', a.credit === null ? '還沒填好' : money(a.credit));
     byId('sum-due').textContent = a.credit === null ? '請先填好折抵金額' : money(a.due);
     byId('sum-note').textContent = a.hasCredit ? '折抵金額會由主辦核對。' : '';
@@ -436,9 +469,13 @@
 
   byId('paid-date').max = today();
   byId('paid-date').min = data.earliest;
-  byId('brand-search').addEventListener('input', filter);
+  byId('brand-search').addEventListener('input', function () { filter(); pickLater(); });
+  byId('brand-search').addEventListener('compositionstart', function () { composing = true; clearTimeout(pickTimer); });
+  byId('brand-search').addEventListener('compositionend', function () { composing = false; filter(); pickLater(); });
   byId('brand-search').addEventListener('keydown', function (event) {
-    if (event.key === 'Enter' || event.keyCode === 13) event.preventDefault();  // 按搜尋鍵不要送出整張表單
+    if (event.key !== 'Enter' && event.keyCode !== 13) return;
+    event.preventDefault();  // 按搜尋鍵不要送出整張表單
+    if (!event.isComposing && event.keyCode !== 229) pickOnly();  // 229 是輸入法用來選字的 Enter
   });
   byId('brand-change').addEventListener('click', function () { unchoose(); byId('brand-search').focus(); });
   byId('paid').addEventListener('input', function () { paidEdited = true; });
