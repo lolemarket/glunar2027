@@ -1,0 +1,10 @@
+:root {
+  --background: #ffffff;
+  --text: #111111;
+  --accent: #d83528;
+  --on-accent: #ffffff;
+  --muted: #4c4c4c;
+  --surface: #f5f5f5;
+  --border: #cfcfcf;
+  --font: -apple-system, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif;
+}
