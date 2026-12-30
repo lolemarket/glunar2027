@@ -13,6 +13,7 @@ body { background: transparent; }
 .hero { border-bottom: var(--px) solid var(--ink); }
 .footer { border-top: var(--px) solid var(--ink); }
 .site { padding: .75rem 1rem; color: var(--paper); }
+.masthead { border-bottom: var(--px) solid var(--ink); }
 
 main { padding: 1.5rem 1rem 2.5rem; }
 section, section + section { border: 0; }
@@ -77,10 +78,12 @@ button:active, .button:active { background: var(--ink); color: var(--paper); }
 .fees .total { border-top: var(--px) dotted var(--ink); }
 .fees .total:first-child { border-top: 0; }
 .fees .total, .fees .total + div { padding-top: .5rem; }
+.jump a:active { background: var(--red); color: var(--paper); }
 .brands li { border-bottom: 2px dotted var(--ink); }
 
 /* 品牌專區和回報表單 */
 form h3 { border-top: var(--px) dotted var(--ink); }
 button.button { width: calc(100% - 2 * var(--px)); margin: 1.5rem var(--px) var(--px); }
+.more { width: calc(100% - 2 * var(--px)); margin: 1rem var(--px) var(--px); }
 .option, .option:active { margin: 0; box-shadow: none; }
 .picker li + li { border-top: 2px dotted var(--ink); }

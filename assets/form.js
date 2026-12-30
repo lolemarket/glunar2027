@@ -18,6 +18,8 @@
   function byId(id) { return document.getElementById(id); }
   function show(node, on) { node.hidden = !on; }
   function money(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ',') + ' 元'; }
+  // 畫面上的斜線用全形。只用在顯示，送出的內容不能換
+  function wide(text) { return text.replace(/\//g, '／'); }
   function half(text) { return text.normalize ? text.normalize('NFKC') : text; }
   function squash(text) { return half(text).toLowerCase().replace(/\s+/g, ''); }
   function value(id) { return byId(id).value.replace(/^\s+|\s+$/g, ''); }
@@ -30,10 +32,10 @@
     return node;
   }
 
-  // 日期和星期中間放一個不顯示的字元（U+2060），才不會被拆成兩行
+  // 斜線和括號旁邊放一個不顯示的字元（U+2060），日期才不會被拆成兩行
   function dayText(iso) {
     var p = iso.split('-').map(Number);
-    return p[1] + '/' + p[2] + '\u2060（' + WEEK.charAt(new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()) + '）';
+    return p[1] + '\u2060／\u2060' + p[2] + '\u2060（' + WEEK.charAt(new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()) + '）';
   }
 
   // 台灣的今天，和手機設定的時區無關
@@ -149,7 +151,7 @@
     brand.days.forEach(function (day) {
       var box = make('fieldset', 'field');
       box.setAttribute('data-field', 'chair-' + day);
-      box.appendChild(make('legend', '', dayText(day) + '要租幾張椅子？'));
+      box.appendChild(make('legend', '', dayText(day) + '要租借幾張椅子？'));
       box.appendChild(make('p', 'small', '每張 ' + money(data.chairFee)));
       var row = make('div', 'counts');
       for (var n = 0; n <= data.chairMax; n += 1) {
@@ -205,8 +207,8 @@
 
     var list = byId('sum-lines');
     list.textContent = '';
-    addLine(list, '攤位費（' + brand.days.length + ' 天）', money(brand.fee));
-    if (data.chairMax) addLine(list, '＋椅子費用（共 ' + a.count + ' 張 × ' + data.chairFee + ' 元）', money(a.chairFee));
+    addLine(list, '市集費用（' + brand.days.length + ' 天）', money(brand.fee));
+    if (data.chairMax) addLine(list, '＋租借椅子（共 ' + a.count + ' 張 × ' + data.chairFee + ' 元）', money(a.chairFee));
     addLine(list, '－延期折抵', a.credit === null ? '還沒填好' : money(a.credit));
     byId('sum-due').textContent = a.credit === null ? '請先填好折抵金額' : money(a.due);
     byId('sum-note').textContent = a.hasCredit ? '折抵金額會由主辦核對。' : '';
@@ -347,6 +349,11 @@
 
   var RETRY = '你填的內容都還在，請檢查網路後再按一次「送出回報」。同樣的內容重複送也沒關係。';
 
+  // 接收端的訊息用的是試算表的欄位名稱，換成頁面上的說法
+  function pageWords(text) {
+    return wide(String(text).replace(/攤位費/g, '市集費用').replace(/攤商|攤位/g, '品牌'));
+  }
+
   // text/plain 加上不掛 upload 事件，瀏覽器就不會先送預檢請求，Apps Script 沒辦法回應預檢。
   // Apps Script 會回 302，瀏覽器自己跟過去拿到 JSON。只有讀到 ok 和回報編號才算成功。
   function send(body, done) {
@@ -361,7 +368,7 @@
       var reply = null;
       try { reply = JSON.parse(request.responseText); } catch (e) { reply = null; }
       if (reply && reply.ok === true && reply.id) finish(null, reply);
-      else if (reply && reply.error) finish('沒有送出成功：' + reply.error);
+      else if (reply && reply.error) finish('沒有送出成功：' + pageWords(reply.error));
       else finish('沒有送出成功，接收端沒有正常回應。' + RETRY);
     };
     request.onerror = function () { finish('沒有送出成功，連不上接收端。' + RETRY); };
@@ -384,7 +391,7 @@
     addLine(list, '品牌', r.brand + '（' + r.code + '）');
     addLine(list, '錄取日期', r.days.map(dayText).join('、'));
     if (data.chairMax) {
-      addLine(list, '椅子', r.days.map(function (d) { return dayText(d) + '\u2060' + r.chairs[d] + '\u00a0張'; }).join('、'));
+      addLine(list, '租借椅子', r.days.map(function (d) { return dayText(d) + '\u2060' + r.chairs[d] + '\u00a0張'; }).join('、'));
     }
     if (r.credit) addLine(list, '延期折抵', money(r.credit) + '（' + r.creditNote + '）');
     addLine(list, '應匯金額', money(r.due));
@@ -396,7 +403,7 @@
     }
     data.questions.forEach(function (q) {
       var answer = r.answers[q.title];
-      addLine(list, q.title, (typeof answer === 'string' ? answer : answer.join('、')) || '沒有填', 'long');
+      addLine(list, wide(q.title), typeof answer === 'string' ? answer || '沒有填' : wide(answer.join('、')) || '沒有填', 'long');
     });
     if (r.message) addLine(list, '留言', r.message, 'long');
     show(form, false);
